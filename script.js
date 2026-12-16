@@ -119,10 +119,37 @@ coverUpload.addEventListener("change", (e) => {
   img.src = URL.createObjectURL(file);
 });
 
-// --- Simple PIN XOR Cipher ---
+// --- Pure-JS Hash & Key Derivation (works on file:// and https://) ---
+function fnv1a32(str, seed = 0x811c9dc5) {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function computeTag(pin, text) {
+  const input = `${pin}\u0000${text}`;
+  const h1 = fnv1a32(input, 0x811c9dc5).toString(16).padStart(8, "0");
+  const h2 = fnv1a32(input, 0x9e3779b9).toString(16).padStart(8, "0");
+  return h1 + h2;
+}
+
+function deriveKey(pin) {
+  if (!pin) return null;
+  const key = new Uint8Array(32);
+  let h = fnv1a32(pin, 0x811c9dc5);
+  for (let i = 0; i < 32; i++) {
+    h = fnv1a32(`${pin}:${i}:${h}`, h);
+    key[i] = h & 0xff;
+  }
+  return key;
+}
+
 function xorWithPin(bytes, pin) {
-  if (!pin) return bytes;
-  const key = new TextEncoder().encode(pin);
+  const key = deriveKey(pin);
+  if (!key) return bytes;
   const out = new Uint8Array(bytes.length);
   for (let i = 0; i < bytes.length; i++) {
     out[i] = bytes[i] ^ key[i % key.length];
@@ -146,8 +173,9 @@ saveSecretBtn.addEventListener("click", () => {
   const imgData = ctx.getImageData(0, 0, vaultCanvas.width, vaultCanvas.height);
   const data = imgData.data;
 
-  // Payload: "PV1|" + text, then encrypted with PIN
-  const rawBytes = new TextEncoder().encode("PV1|" + text);
+  // Payload: "PV1|" + 16-char integrity tag + "|" + text, then encrypted with derived key
+  const tag = computeTag(encodePin.value, text);
+  const rawBytes = new TextEncoder().encode(`PV1|${tag}|${text}`);
   const payload = xorWithPin(rawBytes, encodePin.value);
 
   const totalBitsNeeded = 32 + payload.length * 8;
@@ -227,13 +255,21 @@ unlockBtn.addEventListener("click", () => {
     const decrypted = xorWithPin(encrypted, decodePin.value);
     const decodedStr = new TextDecoder().decode(decrypted);
 
-    if (!decodedStr.startsWith("PV1|")) {
+    if (!decodedStr.startsWith("PV1|") || decodedStr.length < 21 || decodedStr[20] !== "|") {
       unlockStatus.textContent = "PIN salah atau data rusak.";
       revealedText.value = "";
       return;
     }
 
-    revealedText.value = decodedStr.slice(4);
+    const tag = decodedStr.slice(4, 20);
+    const extractedText = decodedStr.slice(21);
+    if (tag !== computeTag(decodePin.value, extractedText)) {
+      unlockStatus.textContent = "PIN salah atau data rusak.";
+      revealedText.value = "";
+      return;
+    }
+
+    revealedText.value = extractedText;
     unlockStatus.textContent = "Brankas terbuka! Data berhasil diekstrak.";
   };
   img.src = URL.createObjectURL(file);
