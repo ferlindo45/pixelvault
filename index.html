@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelVault — Galeri Foto &amp; Brankas Data Tersembunyi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#galeri" class="brand">
+        <span class="brand-logo">PV</span>
+        <div>
+          <span class="brand-title">PixelVault</span>
+          <span class="brand-sub">Galeri &amp; Brankas Steganografi</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#galeri">Galeri</a>
+        <a href="#simpan">Simpan ke Foto</a>
+        <a href="#buka">Buka Brankas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <span class="badge">Keamanan Berbasis Steganografi</span>
+          <h1>Simpan Catatan &amp; Data Rahasia di Balik Foto Biasa</h1>
+          <p class="lead">
+            PixelVault terlihat seperti galeri foto biasa, namun setiap gambar dapat membawa
+            data sensitif (catatan, token, atau pesan) yang disisipkan ke bit piksel (LSB)
+            dan dilindungi PIN.
+          </p>
+          <div class="hero-actions">
+            <a href="#simpan" class="btn btn-primary">Sembunyikan Data</a>
+            <a href="#buka" class="btn btn-outline">Buka Foto Rahasia</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri Foto -->
+    <section id="galeri" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Galeri Foto Siap Pakai</h2>
+          <p>Pilih salah satu foto di bawah sebagai media penyimpan (cover), atau unggah foto Anda sendiri.</p>
+        </div>
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- Diisi oleh script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Simpan ke Foto (Encode) -->
+    <section id="simpan" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simpan Data Rahasia ke Foto</h2>
+          <p>Data Anda akan dienkripsi dengan PIN lalu disisipkan ke dalam piksel gambar (LSB).</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <label class="field-label" for="coverUpload">1. Unggah Foto Sendiri (atau pilih dari Galeri di atas):</label>
+            <input type="file" id="coverUpload" accept="image/*" class="input-field" />
+
+            <label class="field-label" for="secretText">2. Data / Catatan Rahasia:</label>
+            <textarea id="secretText" rows="4" class="input-field" placeholder="Contoh: Password WiFi, API Key, atau catatan pribadi..."></textarea>
+
+            <label class="field-label" for="encodePin">3. PIN Keamanan (Opsional, disarankan):</label>
+            <input type="password" id="encodePin" class="input-field" placeholder="Masukkan PIN untuk mengunci data" />
+
+            <button type="button" id="saveSecretBtn" class="btn btn-primary full-width">
+              Kunci &amp; Sisipkan ke Foto
+            </button>
+            <p id="saveStatus" class="status-msg"></p>
+          </div>
+
+          <div class="card preview-card">
+            <h3>Pratinjau Foto</h3>
+            <div class="canvas-box">
+              <canvas id="vaultCanvas"></canvas>
+              <p id="canvasPlaceholder" class="placeholder-text">Belum ada foto dipilih.</p>
+            </div>
+            <a id="downloadVaultImg" class="btn btn-outline full-width hidden" download="pixelvault_secret.png">
+              Unduh Foto Berisi Data (PNG)
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buka Brankas (Decode) -->
+    <section id="buka" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Buka Brankas dari Foto</h2>
+          <p>Unggah foto PNG dari PixelVault dan masukkan PIN (jika ada) untuk membaca data tersembunyi.</p>
+        </div>
+
+        <div class="card unlock-card">
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="stegoUpload">1. Pilih Foto PixelVault (PNG):</label>
+              <input type="file" id="stegoUpload" accept="image/png,image/*" class="input-field" />
+
+              <label class="field-label" for="decodePin">2. Masukkan PIN Keamanan:</label>
+              <input type="password" id="decodePin" class="input-field" placeholder="Kosongkan jika tanpa PIN" />
+
+              <button type="button" id="unlockBtn" class="btn btn-primary full-width">
+                Buka &amp; Ekstrak Data
+              </button>
+              <p id="unlockStatus" class="status-msg"></p>
+            </div>
+
+            <div>
+              <label class="field-label" for="revealedText">Hasil Data Tersembunyi:</label>
+              <textarea id="revealedText" rows="7" class="input-field" readonly placeholder="Data yang berhasil dibuka akan tampil di sini..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>PixelVault — Keamanan Siber (Steganografi LSB + Enkripsi PIN Client-Side)</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
